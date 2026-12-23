@@ -5,6 +5,28 @@
 
 namespace ui {
 
+namespace {
+
+// Breaks the text at spaces so that each line fits in maxWidth.
+void wrapWords(sf::Text& text, float maxWidth) {
+  sf::String content = text.getString();
+  std::size_t lineStart = 0;
+  std::size_t lastSpace = sf::String::InvalidPos;
+  for (std::size_t i = 0; i < content.getSize(); ++i) {
+    const float lineWidth =
+        text.findCharacterPos(i + 1).x - text.findCharacterPos(lineStart).x;
+    if (lineWidth > maxWidth && lastSpace != sf::String::InvalidPos) {
+      content[lastSpace] = '\n';
+      text.setString(content);
+      lineStart = lastSpace + 1;
+      lastSpace = sf::String::InvalidPos;
+    }
+    if (content[i] == ' ') lastSpace = i;
+  }
+}
+
+}  // namespace
+
 Label::Label(const std::string& text, const sf::Font& font,
              const LabelStyle& style)
     : Widget(), style_(style), text_(text, font, style.characterSize()) {
@@ -45,6 +67,7 @@ void Label::render(sf::RenderWindow& window) {
   const bool quarterTurn = std::fabs(normalizedRotation - 90.0f) < 0.1f ||
                            std::fabs(normalizedRotation - 270.0f) < 0.1f;
 
+  const sf::String content = text_.getString();
   auto textBounds = text_.getLocalBounds();
 
   if (style_.autoScaleToFit() && size().x > 0.0f) {
@@ -59,6 +82,7 @@ void Label::render(sf::RenderWindow& window) {
       const auto fittedSize = static_cast<unsigned int>(
           std::max(static_cast<float>(style_.minCharacterSize()), candidate));
       text_.setCharacterSize(fittedSize);
+      if (!quarterTurn) wrapWords(text_, maxWidth);
       textBounds = text_.getLocalBounds();
     }
   }
@@ -111,6 +135,7 @@ void Label::render(sf::RenderWindow& window) {
   text_.setPosition(drawX + (renderedWidth * 0.5f),
                     drawY + (renderedHeight * 0.5f));
   window.draw(text_);
+  text_.setString(content);
 }
 
 }  // namespace ui
