@@ -236,23 +236,19 @@ void Game::stepThrough(core::Player& p, int from, int to, bool firePassed) {
   }
 
   p.setPosition(dest);
-  core::Tile* landedTile = board_.getTile(dest);
-  handleTileAction(landedTile);
+  handleTileAction(p, board_.getTile(dest));
 }
 
-void Game::handleTileAction(core::Tile* tile) {
+void Game::handleTileAction(core::Player& p, core::Tile* tile) {
   if (!tile) throw InvalidMoveException("invalid tile.");
 
   // state_ = GameState::TILE_ACTION;
-  core::Player* p = getCurrentPlayer();
-
-  tile->onLanded(*p, *this);
+  tile->onLanded(p, *this);
 }
 
-void Game::buyProperty(core::Property& prop) {
-  core::Player* p = getCurrentPlayer();
-  const int price = bank_.buyProperty(*p, prop);
-  logEvent(data::LogAction::PROPERTY_PURCHASE, *p, prop, price);
+void Game::buyProperty(core::Player& p, core::Property& prop) {
+  const int price = bank_.buyProperty(p, prop);
+  logEvent(data::LogAction::PROPERTY_PURCHASE, p, prop, price);
 }
 
 void Game::buildHouse(core::Player& buyer, core::Property& property) {
@@ -400,7 +396,7 @@ void Game::setDice(int d1, int d2) {
 void Game::offerProperty(core::Player& p, core::Property& prop) {
   bool accept = requireMediator().offerProperty(p, prop);
   if (accept) {
-    buyProperty(prop);
+    buyProperty(p, prop);
   } else {
     startAuction(prop);
   }

@@ -108,7 +108,7 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
 
   // Movement
   void moveCurrentPlayer() override;
-  void handleTileAction(core::Tile* tile);
+  void handleTileAction(core::Player& p, core::Tile* tile);
 
  private:
   /**
@@ -123,7 +123,7 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
 
  public:
   // Property operations
-  void buyProperty(core::Property& prop);
+  void buyProperty(core::Player& p, core::Property& prop);
   void buildHouse(core::Player* buyer, core::Tile* at);
   void buildHouse(core::Player& buyer, core::Property& property) override;
   void sellHouse(core::Player* seller, core::Tile* at);
