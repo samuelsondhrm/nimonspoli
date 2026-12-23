@@ -11,6 +11,7 @@ Players roll the dice, move around the board, buy cities, and collect rent until
 ## Features
 
 - New game setup: number of players, avatar, turn order, and board size (20 to 60 tiles).
+- Computer players that roll, buy, bid, and build on their own.
 - Streets, railroads, and utilities that you can buy, auction, mortgage, and redeem.
 - Houses and hotels that raise the rent, and a festival tile that boosts it for a while.
 - Chance and Community Chest cards, income and luxury tax, and jail.
