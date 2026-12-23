@@ -68,6 +68,7 @@ class ActionPanel : public Panel {
   Label* diceValueLabel_ = nullptr;
   Label* currentPlayerLabel_ = nullptr;
 
+  int selectedTileIndex_ = -1;
   float selectedTilePanelWidth_ = 0.0f;
   float selectedTilePanelY_ = 0.0f;
   std::unique_ptr<Panel> selectedTilePanel_ = nullptr;

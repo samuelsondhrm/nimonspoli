@@ -364,7 +364,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (game_ == nullptr) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
-        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
         if (tile == nullptr) return;
         try {
           game_->buildHouse(current, tile);
@@ -385,7 +385,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (game_ == nullptr) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
-        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
         if (tile == nullptr) return;
         try {
           game_->sellHouse(current, tile);
@@ -406,7 +406,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (game_ == nullptr) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
-        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
         auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
         if (propertyTile == nullptr) return;
         try {
@@ -428,7 +428,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
         if (game_ == nullptr) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
-        core::Tile* tile = game_->getBoard().getTile(current->getPosition());
+        core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
         auto* propertyTile = dynamic_cast<core::PropertyTile*>(tile);
         if (propertyTile == nullptr) return;
         try {
@@ -453,6 +453,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
 
 void ActionPanel::setSelectedTile(const TileInfo& tileInfo) {
   setupSelectedExist(tileInfo);
+  selectedTileIndex_ = tileInfo.tileIndex;
 
   // Buttons active only when current player owns the selected tile
   bool ownerEnabled = false;
