@@ -93,6 +93,7 @@ class Street : public Property {
   ColorGroup getColorGroup() const;
   int getHouseCount() const;
   int getHouseCost() const;
+  int getRentAtLevel(int level) const;
 };
 
 class Railroad : public Property {

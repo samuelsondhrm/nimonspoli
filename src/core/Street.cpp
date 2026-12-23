@@ -67,5 +67,6 @@ bool Street::canBuild(bool hasMonopoly) const {
 ColorGroup Street::getColorGroup() const { return colorGroup_; }
 int Street::getHouseCount() const { return houseCount_; }
 int Street::getHouseCost() const { return houseCost_; }
+int Street::getRentAtLevel(int level) const { return rentValues_.at(level); }
 
 }  // namespace core

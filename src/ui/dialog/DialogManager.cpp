@@ -199,8 +199,8 @@ void DialogManager::buildDeedPanel(Panel& parent,
     const auto& street = static_cast<const core::Street&>(property);
     const int baseRent = static_cast<int>(property.calculateRent(0, 1, false));
     addRow("Sewa", formatMoney(baseRent));
-    addRow("1 Rumah", formatMoney(street.calculateRent(0, 1, true)));
-    addRow("2 Rumah", formatMoney(street.calculateRent(0, 1, true)));
+    addRow("1 Rumah", formatMoney(street.getRentAtLevel(1)));
+    addRow("2 Rumah", formatMoney(street.getRentAtLevel(2)));
     addRow("Rumah Biaya", formatMoney(street.getHouseCost()));
   }
 
