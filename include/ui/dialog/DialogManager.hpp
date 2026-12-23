@@ -90,6 +90,10 @@ class DialogManager : public logic::InputMediator {
   /** @brief Show the result banner at the end of an auction. */
   void showAuctionResult(const core::Player* winner, int amount);
 
+  /** @brief Show who won and the final balance of every player. */
+  void showGameOver(const std::string& message,
+                    const std::vector<core::Player*>& players);
+
   // Interactive dialogs
 
   /**

@@ -90,6 +90,8 @@ class Game : public core::GameContext, public core::PlayerTurnContext {
   void setMediator(InputMediator* mediator);
   void nextTurn();
   bool checkWinCondition() const;
+  /** @brief Active players with the highest balance. More than one is a tie. */
+  std::vector<core::Player*> getWinners() const;
 
   // Accessors
   std::pair<int, int> getLastDiceRoll() const override;

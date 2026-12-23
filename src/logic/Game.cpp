@@ -147,7 +147,23 @@ bool Game::checkWinCondition() const {
       activePlayers++;
     }
   }
-  return activePlayers <= 1;
+  // A MAX_TURN of 0 or less means no limit
+  const bool turnsUsedUp = maxTurn_ > 0 && turnCount_ > maxTurn_;
+  return activePlayers <= 1 || turnsUsedUp;
+}
+
+std::vector<core::Player*> Game::getWinners() const {
+  std::vector<core::Player*> winners;
+  for (auto* p : players_) {
+    if (p->isBankrupted()) continue;
+    if (!winners.empty() && p->getBalance() > winners.front()->getBalance()) {
+      winners.clear();
+    }
+    if (winners.empty() || p->getBalance() == winners.front()->getBalance()) {
+      winners.push_back(p);
+    }
+  }
+  return winners;
 }
 
 void Game::rollDice() {

@@ -80,6 +80,7 @@ class ActionPanel : public Panel {
   std::unique_ptr<Button> unmortgageButton_;
   logic::Game* game_ = nullptr;
   sf::Clock turnClock_;
+  bool gameOverShown_ = false;
   DialogManager* dialogManager_ = nullptr;
 
   std::function<void()> onSaveRequest_;

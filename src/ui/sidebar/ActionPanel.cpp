@@ -79,6 +79,7 @@ void ActionPanel::setGameContext(logic::Game* game,
                                  DialogManager* dialogManager) {
   game_ = game;
   dialogManager_ = dialogManager;
+  gameOverShown_ = false;
 }
 
 ActionPanel::ActionPanel()
@@ -666,8 +667,12 @@ void ActionPanel::refreshStatusRows() {
   }
 
   if (turnValueLabel_) {
-    turnValueLabel_->setText(std::to_string(game_->getTurnCount()) + "/" +
-                             std::to_string(game_->getMaxTurn()));
+    const int maxTurn = game_->getMaxTurn();
+    const int turn = game_->getTurnCount();
+    // The count is one past the limit once the last turn is over
+    turnValueLabel_->setText(
+        std::to_string(maxTurn > 0 ? std::min(turn, maxTurn) : turn) + "/" +
+        std::to_string(maxTurn));
   }
 
   if (currentPlayerLabel_) {
@@ -850,10 +855,17 @@ void ActionPanel::update(sf::RenderWindow& window) {
   refreshLogLines();
 
   if (game_ != nullptr && game_->checkWinCondition()) {
-    for (core::Player* player : game_->getPlayers()) {
-      if (!player->isBankrupted() && onError_) {
-        onError_("Permainan selesai. " + player->getName() + " menang!");
-      }
+    const std::vector<core::Player*> winners = game_->getWinners();
+    std::string message;
+    for (const core::Player* winner : winners) {
+      if (!message.empty()) message += winner == winners.back() ? " dan " : ", ";
+      message += winner->getName();
+    }
+    message += winners.size() > 1 ? " menang bersama!" : " menang!";
+    if (onError_) onError_("Permainan selesai. " + message);
+    if (!gameOverShown_ && dialogManager_ != nullptr) {
+      gameOverShown_ = true;
+      dialogManager_->showGameOver(message, game_->getPlayers());
     }
   } else if (game_ != nullptr && !game_->getCurrentPlayer()->isHuman() &&
              turnClock_.getElapsedTime() >= comTurnDelay) {

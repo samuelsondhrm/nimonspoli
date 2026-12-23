@@ -197,6 +197,69 @@ void DialogManager::showAuctionResult(const core::Player* winner, int amount) {
   runModalLoop(*overlay, [&done]() { return done; });
 }
 
+void DialogManager::showGameOver(const std::string& message,
+                                 const std::vector<core::Player*>& players) {
+  bool done = false;
+
+  const float modalHeight = layout::dialog::modalHeight * 0.7f;
+  auto overlay = buildModalOverlay({layout::dialog::modalWidth, modalHeight});
+  Panel* dialog = static_cast<Panel*>(overlay->getChild("dialog"));
+  const sf::Vector2f d = dialog->position();
+
+  addTitleBand(*dialog, "PERMAINAN SELESAI", layout::dialog::modalWidth);
+
+  const LabelStyle messageStyle(
+      typography::dialogBody, palette::black, typography::titleStyle,
+      HorizontalAlign::Center, VerticalAlign::Middle,
+      {layout::dialog::padding, 0}, true, typography::logBody);
+
+  float y = layout::dialog::titleHeight + layout::dialog::padding * 0.5f;
+  dialog->addChild(std::make_unique<Label>(
+      message, font_, sf::Vector2f{d.x, d.y + y},
+      sf::Vector2f{layout::dialog::modalWidth, layout::dialog::buttonHeight},
+      messageStyle));
+  y += layout::dialog::buttonHeight + layout::dialog::padding * 0.5f;
+
+  const LabelStyle nameStyle(
+      typography::dialogBody, palette::black, typography::regular,
+      HorizontalAlign::Left, VerticalAlign::Middle,
+      {layout::dialog::padding, 0}, false, typography::logBody);
+  const LabelStyle balanceStyle(
+      typography::dialogBody, palette::black, typography::regular,
+      HorizontalAlign::Right, VerticalAlign::Middle,
+      {layout::dialog::padding, 0}, false, typography::logBody);
+  const sf::Vector2f rowSize{layout::dialog::modalWidth,
+                             layout::dialog::deedRowHeight};
+
+  for (const core::Player* player : players) {
+    const sf::Vector2f rowPos{d.x, d.y + y};
+    dialog->addChild(std::make_unique<Label>(player->getName(), font_, rowPos,
+                                             rowSize, nameStyle));
+    dialog->addChild(std::make_unique<Label>(
+        player->isBankrupted() ? "BANGKRUT" : formatMoney(player->getBalance()),
+        font_, rowPos, rowSize, balanceStyle));
+    y += layout::dialog::deedRowHeight;
+  }
+
+  const float buttonY =
+      modalHeight - layout::dialog::buttonHeight - layout::dialog::padding;
+
+  const ButtonStyle okStyle(
+      palette::black, palette::darkGrey, palette::black,
+      component::button::disabled, sf::Color::Transparent, 0,
+      LabelStyle(typography::buttonPrimary, palette::white,
+                 typography::buttonStyle, HorizontalAlign::Center,
+                 VerticalAlign::Middle, {0, 0}, false, typography::logBody));
+
+  dialog->addChild(std::make_unique<Button>(
+      "OK", font_, sf::Vector2f{d.x + layout::dialog::padding, d.y + buttonY},
+      sf::Vector2f{layout::dialog::modalWidth - 2.0f * layout::dialog::padding,
+                   layout::dialog::buttonHeight},
+      okStyle, [&done]() { done = true; }));
+
+  runModalLoop(*overlay, [&done]() { return done; });
+}
+
 bool DialogManager::showConfirmation(const std::string& message) {
   bool done = false;
   bool result = false;
