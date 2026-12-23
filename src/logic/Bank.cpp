@@ -97,9 +97,9 @@ int Bank::buildHouse(core::Player& buyer, core::Street& street) {
     throw InsufficientFundsException(buyer.getBalance(), cost);
   }
 
+  street.build();
   buyer -= cost;
   receive(cost);
-  street.build();
   return cost;
 }
 
