@@ -460,7 +460,7 @@ void Game::chargeTax(core::Player& p, int flatRate, int percentageRate,
 
 void Game::activateFestival(core::Player& p) {
   if (p.getOwnedProperties().empty()) {
-    throw InvalidMoveException("festival exception");
+    return;
   }
   core::Property* selectedProp = requireMediator().selectFestivalProperty(p);
   if (selectedProp != nullptr) {
