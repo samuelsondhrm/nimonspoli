@@ -474,6 +474,11 @@ void Game::drawCommunityChestCard(core::Player& p) {
   if (card) {
     card->execute(p, *this);
   }
+  for (core::Player* player : players_) {
+    if (player->isBankrupted() && !player->getOwnedProperties().empty()) {
+      bank_.handleBankruptcy(*player, player == &p ? nullptr : &p);
+    }
+  }
 }
 
 void Game::payPlayerFromBank(core::Player& p, int amount) {
