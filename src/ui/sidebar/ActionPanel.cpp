@@ -224,15 +224,17 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
         std::max(0, std::min(chosenIdx, static_cast<int>(hand.size()) - 1));
     core::ActionCard* chosenCard = hand[static_cast<size_t>(chosenIdx)];
     auto owned = current->removeCard(chosenCard);
-   try{ 
-    if (owned) {
-      owned->execute(*current, *game_);
+    if (onError_) onError_("");
+    try {
+      if (owned) {
+        owned->execute(*current, *game_);
+      }
+    } catch (const InvalidMoveException& e) {
+      if (onError_) onError_(e.getMessage());
+      current->addCard(std::move(owned));
+    } catch (const GameException& e) {
+      if (onError_) onError_(e.getMessage());
     }
-    }catch(const GameException& e) { 
-        if (onError_) { 
-            e.getMessage(); 
-        } 
-    } 
   });
 
   currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
