@@ -1,64 +1,59 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/b842RB8g)
+# Nimonspoli
 
-# Tugas Besar 1 IF2010 Pemrograman Berorientasi Objek
+A Monopoly-style board game with Indonesian cities, built in C++ with SFML for 2 to 4 players.
 
-Project Structure ini hanyalah referensi, Anda dapat menyesuaikannya dengan kebutuhan tim Anda
+<p align="center"><img src="docs/preview.gif" alt="A few turns on the board: a player builds a house, rolls the dice, pays rent and tax, and buys two cities" width="860"></p>
 
-## Project Structure
+## What it does
 
-```
-.
-├── README.md
-├── CMakeLists.txt
-├── assets/                     # Aset gambar/avatar
-├── build/                      # Build artifact and executable
-├── config/                     # Configuration files
-├── data/                       # Save/load files
-├── include/
-│   ├── core/                   # Domain entities
-│   │   └── Tiles.hpp
-│   ├── data/                   # Data Access Layer 
-│   │   └── ConfigReader.hpp 
-│   ├── logic/                  # Game logic
-│   │   └── Game.hpp
-│   └── ui/                     # GUI with SFML
-│       ├── GameWindow.hpp
-│       └── Widgets.hpp
-└── src/
-    ├── core/
-    │   └── Tiles.cpp
-    ├── data/
-    │   └── ConfigReader.cpp
-    ├── logic/
-    │   └── Game.cpp
-    ├── ui/
-    │   ├── GameWindow.cpp
-    │   └── Widgets.cpp
-    └── main.cpp                # Main Executables
+Players roll the dice, move around the board, buy cities, and collect rent until the others go bankrupt. The game window and all messages are in Indonesian.
 
+## Features
+
+- New game setup: number of players, avatar, turn order, and board size (20 to 60 tiles).
+- Streets, railroads, and utilities that you can buy, auction, mortgage, and redeem.
+- Houses and hotels that raise the rent, and a festival tile that boosts it for a while.
+- Chance and Community Chest cards, income and luxury tax, and jail.
+- Skill cards: Move, Discount, Shield, Teleport, Lasso, and Demolition.
+- Save and load games, a transaction log, and an option to set the dice by hand.
+
+## How to build
+
+You need a C++17 compiler, CMake 3.16+, and SFML 2.5+.
+
+On Ubuntu, Debian, or WSL:
+
+```sh
+sudo apt install g++ cmake libsfml-dev
 ```
 
-## How to Build
+Then build the project:
 
-### Linux / WSL
+```sh
+cmake -S . -B build
+cmake --build build
+```
 
-1. Install the following dependencies:
-  * C++17 compiler
-    ```sh
-    sudo apt install gcc 
-    # or
-    sudo apt install clang
-    ```
-  * CMake 3.16+
-    ```sh
-    sudo apt install cmake
-    ```
-  * SFML 2.5+
-    ```
-    sudo apt install libsfml-dev
-    ```
-2. Build using CMake:
-  ```sh
-  cmake -S . -B build
-  cmake --build build
-  ```
+## How to run
+
+Run it from the project root, because the game loads `assets/`, `config/`, and `data/` from there:
+
+```sh
+./build/nimonspoli
+```
+
+## Project structure
+
+```text
+include/ and src/
+├── core/       Tiles, properties, cards, and players
+├── data/       Config reader, save and load, transaction log
+├── logic/      Game rules, bank, board, and auctions
+└── ui/         SFML window, board, dialogs, and sidebar
+assets/         Images and fonts
+config/         Board data for each board size
+data/           Saved games
+docs/           Project report
+```
+
+Course project for IF2010 Object-Oriented Programming, ITB.
