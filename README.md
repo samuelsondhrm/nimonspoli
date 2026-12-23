@@ -6,7 +6,7 @@ A Monopoly-style board game with Indonesian cities, built in C++ with SFML for 2
 
 ## What it does
 
-Players roll the dice, move around the board, buy cities, and collect rent until the others go bankrupt. The game window and all messages are in Indonesian.
+Players roll the dice, move around the board, buy cities, and collect rent. The game ends when only one player is not bankrupt, or when the turn limit is used up (`MAX_TURN` in `config/misc.txt`, 15 by default). At the limit, the player with the most cash wins, and equal balances share the win. The game window and all messages are in Indonesian.
 
 ## Features
 
