@@ -195,7 +195,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
   };
 
   addTopButton("Lanjutkan | Lempar Dadu", nextTurnStyle, [this]() {
-    if (game_ == nullptr) return;
+    if (!canAct()) return;
     playTurn([this]() {
       game_->rollDice();
       game_->moveCurrentPlayer();
@@ -203,7 +203,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
   });
 
   addTopButton("Lanjutkan | Atur Dadu", setDiceStyle, [this]() {
-    if (game_ == nullptr || dialogManager_ == nullptr) return;
+    if (!canAct() || dialogManager_ == nullptr) return;
     const std::pair<int, int> dice = dialogManager_->promptDiceOverride();
     playTurn([this, dice]() {
       game_->setDice(dice.first, dice.second);
@@ -212,7 +212,7 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
   });
     
   addTopButton("Gunakan Kartu", useCardStyle, [this]() {
-    if (game_ == nullptr || dialogManager_ == nullptr) return;
+    if (!canAct() || dialogManager_ == nullptr) return;
     core::Player* current = game_->getCurrentPlayer();
     if (current == nullptr) return;
 
@@ -238,6 +238,10 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
   });
 
   currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
+}
+
+bool ActionPanel::canAct() const {
+  return game_ != nullptr && !game_->checkWinCondition();
 }
 
 void ActionPanel::playTurn(const std::function<void()>& action) {
@@ -361,7 +365,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
       buildStyle, [this]() {
-        if (game_ == nullptr) return;
+        if (!canAct()) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
         core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
@@ -382,7 +386,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
       sellStyle, [this]() {
-        if (game_ == nullptr) return;
+        if (!canAct()) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
         core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
@@ -403,7 +407,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
       mortgageStyle, [this]() {
-        if (game_ == nullptr) return;
+        if (!canAct()) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
         core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
@@ -425,7 +429,7 @@ void ActionPanel::setupTileOptionPanel(float width, float& currentY) {
       sf::Vector2f(tileActionButtonWidth,
                    layout::actionPanel::tileActionHeight),
       unmortgageStyle, [this]() {
-        if (game_ == nullptr) return;
+        if (!canAct()) return;
         core::Player* current = game_->getCurrentPlayer();
         if (current == nullptr) return;
         core::Tile* tile = game_->getBoard().getTile(selectedTileIndex_);
@@ -840,6 +844,14 @@ void ActionPanel::update(sf::RenderWindow& window) {
 
   refreshStatusRows();
   refreshLogLines();
+
+  if (game_ != nullptr && game_->checkWinCondition()) {
+    for (core::Player* player : game_->getPlayers()) {
+      if (!player->isBankrupted() && onError_) {
+        onError_("Permainan selesai. " + player->getName() + " menang!");
+      }
+    }
+  }
 }
 
 }  // namespace ui
