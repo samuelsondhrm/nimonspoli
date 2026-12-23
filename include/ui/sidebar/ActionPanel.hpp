@@ -2,6 +2,7 @@
 
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Text.hpp>
+#include <SFML/System/Clock.hpp>
 #include <functional>
 #include <memory>
 #include <string>
@@ -78,6 +79,7 @@ class ActionPanel : public Panel {
   std::unique_ptr<Button> mortgageButton_;
   std::unique_ptr<Button> unmortgageButton_;
   logic::Game* game_ = nullptr;
+  sf::Clock turnClock_;
   DialogManager* dialogManager_ = nullptr;
 
   std::function<void()> onSaveRequest_;

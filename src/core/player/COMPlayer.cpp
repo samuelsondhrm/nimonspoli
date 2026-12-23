@@ -35,7 +35,8 @@ void COMPlayer::takeTurn(PlayerTurnContext& turnContext) {
   }
 
   for (Property* lot : getOwnedProperties()) {
-    if (lot != nullptr && strategy_->shouldMortgage(lot, *this)) {
+    if (lot != nullptr && !lot->isMortgagedStatus() &&
+        strategy_->shouldMortgage(lot, *this)) {
       turnContext.mortgageProperty(*this, *lot);
     }
   }

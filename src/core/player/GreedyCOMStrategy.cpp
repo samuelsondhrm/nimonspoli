@@ -29,8 +29,9 @@ bool GreedyCOMStrategy::shouldBuild(Property* property,
   if (property == nullptr || property->getType() != PropertyTileType::STREET) {
     return false;
   }
-  const int houseCost = static_cast<Street*>(property)->getHouseCost();
-  if (houseCost <= 0) {
+  const auto* street = static_cast<Street*>(property);
+  const int houseCost = street->getHouseCost();
+  if (houseCost <= 0 || !street->canBuild(true)) {
     return false;
   }
   return player.canAfford(houseCost);

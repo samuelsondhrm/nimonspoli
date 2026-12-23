@@ -28,6 +28,8 @@ namespace ui {
 
 namespace {
 
+const sf::Time comTurnDelay = sf::seconds(1.0f);
+
 std::string logActionText(data::LogAction action) {
   switch (action) {
     case data::LogAction::DICE_ROLL:
@@ -241,11 +243,12 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
 }
 
 bool ActionPanel::canAct() const {
-  return game_ != nullptr && !game_->checkWinCondition();
+  return game_ != nullptr && !game_->checkWinCondition() &&
+         game_->getCurrentPlayer()->isHuman();
 }
 
 void ActionPanel::playTurn(const std::function<void()>& action) {
-  if (onError_) onError_("");
+  if (onError_ && game_->getCurrentPlayer()->isHuman()) onError_("");
   try {
     action();
   } catch (const GameException& e) {
@@ -257,6 +260,7 @@ void ActionPanel::playTurn(const std::function<void()>& action) {
   }
   // The dice are already rolled, so the turn ends even when the tile failed.
   game_->nextTurn();
+  turnClock_.restart();
 }
 
 void ActionPanel::setupCurrentPlayerPanel(float width, float& currentY) {
@@ -851,6 +855,9 @@ void ActionPanel::update(sf::RenderWindow& window) {
         onError_("Permainan selesai. " + player->getName() + " menang!");
       }
     }
+  } else if (game_ != nullptr && !game_->getCurrentPlayer()->isHuman() &&
+             turnClock_.getElapsedTime() >= comTurnDelay) {
+    playTurn([this]() { game_->getCurrentPlayer()->takeTurn(*game_); });
   }
 }
 

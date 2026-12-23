@@ -9,6 +9,7 @@
 
 #include "core/Property.hpp"
 #include "core/card/Card.hpp"
+#include "core/player/COMPlayer.hpp"
 #include "core/player/Player.hpp"
 #include "ui/component/Color.hpp"
 #include "ui/component/Constants.hpp"
@@ -18,9 +19,22 @@
 
 namespace ui {
 
+namespace {
+
+const core::COMStrategy* strategyOf(core::Player& player) {
+  auto* com = dynamic_cast<core::COMPlayer*>(&player);
+  return com ? com->getStrategy() : nullptr;
+}
+
+}  // namespace
+
 core::Property* DialogManager::selectFestivalProperty(core::Player& player) {
   const auto& properties = player.getOwnedProperties();
   if (properties.empty()) return nullptr;
+  if (!player.isHuman()) {
+    return properties[static_cast<size_t>(player.promptChoice(
+        "festival", 0, static_cast<int>(properties.size())))];
+  }
 
   core::Property* selected = nullptr;
   bool done = false;
@@ -101,6 +115,11 @@ core::Property* DialogManager::selectFestivalProperty(core::Player& player) {
 
 bool DialogManager::offerProperty(core::Player& player,
                                   core::Property& property) {
+  if (!player.isHuman()) {
+    const core::COMStrategy* strategy = strategyOf(player);
+    return strategy != nullptr && strategy->shouldBuy(&property, player);
+  }
+
   bool accept = false;
   bool done = false;
 
@@ -178,6 +197,8 @@ bool DialogManager::offerProperty(core::Player& player,
 
 bool DialogManager::chooseTaxMethod(core::Player& player, int flatAmount,
                                     int percentageAmount) {
+  if (!player.isHuman()) return percentageAmount < flatAmount;
+
   bool usePercent = false;
   bool done = false;
 
@@ -425,8 +446,10 @@ std::pair<core::Player*, int> DialogManager::runAuction(
     if (!remaining.empty()) {
       core::Player* bidder = remaining[activeIndex % remaining.size()];
       if (!bidder->isHuman()) {
-        const int comBid = currentBid + 50;
-        if (bidder->canAfford(comBid)) {
+        const core::COMStrategy* strategy = strategyOf(*bidder);
+        const int comBid =
+            strategy ? strategy->bidAmount(property, *bidder, currentBid) : 0;
+        if (comBid > currentBid && bidder->canAfford(comBid)) {
           playerBids[bidder] = comBid;
           currentBid = comBid;
           currentWinner = bidder;
@@ -471,6 +494,10 @@ core::ActionCard* DialogManager::selectCardToDrop(core::Player& player) {
 
   const auto hand = player.getHeldCards();
   if (hand.empty()) return nullptr;
+  if (!player.isHuman()) {
+    return hand[static_cast<size_t>(
+        player.promptChoice("buang kartu", 0, static_cast<int>(hand.size())))];
+  }
 
   auto overlay = buildModalOverlay(
       {layout::dialog::modalWidth, layout::dialog::modalHeight * 0.55f});
