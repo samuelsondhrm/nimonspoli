@@ -55,6 +55,7 @@ class ActionPanel : public Panel {
   void setupGameOptionPanel(float width, float& currentY);
   void setupStatusRows(float width, float& currentY);
 
+  void playTurn(const std::function<void()>& action);
   void setupNoneSelected();
   void setupSelectedExist(const TileInfo& tileInfo);
   void refreshStatusRows();

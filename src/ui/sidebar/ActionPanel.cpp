@@ -196,39 +196,19 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
 
   addTopButton("Lanjutkan | Lempar Dadu", nextTurnStyle, [this]() {
     if (game_ == nullptr) return;
-    if (onError_) onError_("");
-    try {
+    playTurn([this]() {
       game_->rollDice();
       game_->moveCurrentPlayer();
-      game_->nextTurn();
-    }catch (const InvalidMoveException& e){ 
-        dialogManager_->selectCardToDrop(*game_->getCurrentPlayer());
-    }catch (const GameException& e) {
-      if (onError_) onError_(e.getMessage());
-    } catch (const std::exception& e) {
-      if (onError_) onError_(e.what());
-    } catch (...) {
-      if (onError_) onError_("Unknown error");
-    }
+    });
   });
 
   addTopButton("Lanjutkan | Atur Dadu", setDiceStyle, [this]() {
     if (game_ == nullptr || dialogManager_ == nullptr) return;
-    if (onError_) onError_("");
-    const auto [d1, d2] = dialogManager_->promptDiceOverride();
-    try {
-      game_->setDice(d1, d2);
+    const std::pair<int, int> dice = dialogManager_->promptDiceOverride();
+    playTurn([this, dice]() {
+      game_->setDice(dice.first, dice.second);
       game_->moveCurrentPlayer();
-      game_->nextTurn();
-    } catch (const InvalidMoveException& e) { 
-        dialogManager_->selectCardToDrop(*game_->getCurrentPlayer());
-    }catch (const GameException& e) {
-      if (onError_) onError_(e.getMessage());
-    } catch (const std::exception& e) {
-      if (onError_) onError_(e.what());
-    } catch (...) {
-      if (onError_) onError_("Unknown error");
-    }
+    });
   });
     
   addTopButton("Gunakan Kartu", useCardStyle, [this]() {
@@ -256,6 +236,21 @@ void ActionPanel::setupGameActionPanel(float width, float& currentY) {
   });
 
   currentY += layout::actionPanel::sectionGap - layout::actionPanel::rowGap;
+}
+
+void ActionPanel::playTurn(const std::function<void()>& action) {
+  if (onError_) onError_("");
+  try {
+    action();
+  } catch (const GameException& e) {
+    if (onError_) onError_(e.getMessage());
+  } catch (const std::exception& e) {
+    if (onError_) onError_(e.what());
+  } catch (...) {
+    if (onError_) onError_("Unknown error");
+  }
+  // The dice are already rolled, so the turn ends even when the tile failed.
+  game_->nextTurn();
 }
 
 void ActionPanel::setupCurrentPlayerPanel(float width, float& currentY) {
