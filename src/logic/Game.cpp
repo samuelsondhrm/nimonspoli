@@ -163,10 +163,8 @@ void Game::rollDice() {
   if (lastDiceRoll_.first == lastDiceRoll_.second) {
     doubles_++;
     if (doubles_ >= 3) {
-      core::Player* p = getCurrentPlayer();
-      p->goToJail();
+      sendToJail(*getCurrentPlayer());
       doubles_ = 0;
-      hasExtraTurn_ = false;
     } else {
       hasExtraTurn_ = true;
     }
@@ -183,33 +181,26 @@ void Game::moveCurrentPlayer() {
   core::Player* p = getCurrentPlayer();
 
   if (p->isInJail()) {
-    p->incrementJailTurns();
-    std::cout << "name: " << p->getName() << " : " << p->getJailTurns()
-              << std::endl;
-    std::cout << "DEBUG: increment jail turns" << std::endl;
-    if (p->getJailTurns() >= 3) {
-      std::cout << "DEBUG: release from jail" << std::endl;
-      // p -= this->jailFine_;
-      //
-      if (p->canAfford(jailFine_)) {
-        // p-=jailFine_;
-        p->operator-=(jailFine_);
-        p->releaseFromJail();
-      } else {
-        bank_.handleBankruptcy(*p, nullptr);
-        data::TransactionLogger::get().log(turnCount_, p->getName(),
-                                           data::LogAction::BANKRUPTCY,
-                                           "blblablablal");
+    const bool rolledDouble = lastDiceRoll_.first == lastDiceRoll_.second;
+    if (rolledDouble && !hasExtraTurn_) {
+      return;  // the third double in a row just sent the player here
+    }
+    if (!rolledDouble) {
+      p->incrementJailTurns();
+      if (p->getJailTurns() >= 3) {
+        if (p->canAfford(jailFine_)) {
+          *p -= jailFine_;
+          p->releaseFromJail();
+        } else {
+          bank_.handleBankruptcy(*p, nullptr);
+          logEvent(data::LogAction::BANKRUPTCY, *p, jailFine_);
+        }
       }
       return;
-      // this->moveCurrentPlayer();
-      //
     }
+    p->releaseFromJail();
+    hasExtraTurn_ = false;
   }
-  // if (p->isInJail()){
-  //     return;
-  //
-  // }
 
   int steps = lastDiceRoll_.first + lastDiceRoll_.second;
   int boardSize = board_.getTileCount();
@@ -393,10 +384,8 @@ void Game::setDice(int d1, int d2) {
   if (dieOne == dieTwo) {
     doubles_++;
     if (doubles_ >= 3) {
-      core::Player* p = getCurrentPlayer();
-      p->goToJail();
+      sendToJail(*getCurrentPlayer());
       doubles_ = 0;
-      hasExtraTurn_ = false;
     } else {
       hasExtraTurn_ = true;
     }
@@ -429,6 +418,7 @@ void Game::chargeRent(core::Player& p, core::Property& prop) {
 
 void Game::sendToJail(core::Player& p) {
   p.goToJail();
+  hasExtraTurn_ = false;
   core::Tile* jailTile = board_.getTileByCode("PEN");
   if (jailTile) {
     p.setPosition(jailTile->getPosition());
