@@ -1,5 +1,7 @@
 #include "logic/Bank.hpp"
 
+#include <utility>
+
 #include "core/GameException.hpp"
 #include "core/Property.hpp"
 #include "core/Tiles.hpp"
@@ -218,7 +220,10 @@ void Bank::transferAssets(core::Player& from, core::Player& to) {
 
   auto cards = from.getHeldCards();
   for (core::ActionCard* card : cards) {
-    to.addCard(from.removeCard(card));
+    auto moved = from.removeCard(card);
+    if (to.getHeldCards().size() < 3) {
+      to.addCard(std::move(moved));
+    }
   }
 }
 
