@@ -120,7 +120,7 @@ void Game::nextTurn() {
 
   tickFestivalEffects();
 
-  if (!hasExtraTurn_) {
+  if (!hasExtraTurn_ || players_[currentPlayerId_]->isBankrupted()) {
     doubles_ = 0;
 
     do {
